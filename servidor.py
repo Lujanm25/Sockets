@@ -19,3 +19,13 @@ class Servidor:
         self.clientes = {}
 
         print(f"Servidor escuchando en {ip}:{puerto}")
+
+    def aceptar_cliente(self,socket_servidor):
+        #acepto la conexion entrande 
+        cliente_socket, direccion = socket_servidor.accept()
+        #pongo al cliente en modo no bloqueante
+        cliente_socket.setblocking(False)
+        #guardo al cliente en el diccionario
+        self.clientes[cliente_socket] = direccion 
+        #registro el socket del cliente en el selector y cuando el cliente envie algo ejecuto el metodo
+        self.selector.register(cliente_socket,selectors.EVENT_READ,self.recibir_mensaje)
