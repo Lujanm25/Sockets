@@ -29,3 +29,30 @@ class Servidor:
         self.clientes[cliente_socket] = direccion 
         #registro el socket del cliente en el selector y cuando el cliente envie algo ejecuto el metodo
         self.selector.register(cliente_socket,selectors.EVENT_READ,self.recibir_mensaje)
+
+    def recibir_mensaje(self,cliente_socket):
+        mensaje = cliente_socket.reciv(1024) #intenta leer hasta 1024 bytes del socket
+        if mensaje:
+            texto=mensaje.decode("utf-8") #si hay mensaje lo decodifico de bytes a texto
+            print(f"Mensaje recibido de {self.clientes[cliente_socket]}: {texto}") #lo muestro
+            self.broadcast(texto,cliente_socket) # y le envio a todos los clientes
+        else:
+            self.desconectar(cliente_socket) #si el mensaje esta vacio elimino al cliente con desconectar
+
+    def broadcast(self,mensaje,origen_socket):
+        for cliente in self.clientes: #recorro todos los clientes
+            if cliente != origen_socket: #si no es el que envio
+                cliente.send(mensaje.uncode("utf-8")) #le manda el mensaje
+
+    def desconectar(self,cliente_socket):
+        self.selector.unregister(cliente_socket) #saco del selector
+        cliente_socket.close() #cierro el socket
+        del self.clientes[cliente_socket] #borro del diccionario
+
+    def correr(self): 
+      while True:
+        eventos = self.selector.select(timeout=None)
+        for key, _ in eventos:
+            callback = key.data
+            callback(key.fileobj)
+
