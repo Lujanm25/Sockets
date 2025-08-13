@@ -60,12 +60,17 @@ class Servidor:
         cliente_socket.close()  # cierro el socket
         del self.clientes[cliente_socket]  # borro del diccionario
 
-    def correr(self): 
-        while True:
-            eventos = self.selector.select(timeout=None)
-            for key, _ in eventos:
-                callback = key.data
-                callback(key.fileobj)
+    def correr(self):
+    # bucle principal del servidor, se ejecuta siempre
+     while True:
+        # espero eventos en los sockets registrados (con timeout none espera indefinidamente)
+        eventos = self.selector.select(timeout=None)
+        # recorro todos los eventos que ocurrieron
+        for key, _ in eventos:
+            # obtengo la funcion asociada al socket (callback)
+            callback = key.data
+            # llamo a la funcion pasando el socket que generó el evento
+            callback(key.fileobj)
 
 servidor = Servidor("127.0.0.1", 5000)
 servidor.correr()
